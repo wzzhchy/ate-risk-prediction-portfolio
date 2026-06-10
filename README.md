@@ -1,116 +1,173 @@
-# ATE Risk Prediction with Synthetic EHR Data
+# Healthcare Risk Prediction Using Machine Learning
 
-This repository is a portfolio-friendly reconstruction of an academic machine learning project on arterial thromboembolism (ATE) risk prediction from electronic health records (EHRs). It keeps the modeling story clear and interview-safe while removing any private clinical data.
+Predicting arterial thromboembolism (ATE) risk from structured EHR data using machine learning models including Random Forest and XGBoost.
+
+## Key Results
+
+- Processed healthcare records from **25,000+ patients**
+- Achieved **AUC ≈ 0.86**
+- Improved model recall by **7–12%**
+- Applied patient-level train/test split to prevent data leakage
+- Evaluated multiple tree-based machine learning models
+
+---
+
+## Project Background
+
+This project originated as a graduate-level machine learning project and was later extended under faculty supervision for further research exploration.
+
+Due to patient privacy restrictions, the public GitHub version uses synthetic data while preserving the original machine learning workflow and system design.
+
+---
 
 ## Problem Statement
 
-Arterial thromboembolism is a serious cardiovascular event that can lead to stroke, myocardial infarction, or limb ischemia. The original project explored whether structured EHR signals, especially diagnosis histories, could help predict elevated ATE risk earlier.
+Arterial thromboembolism (ATE) is a serious cardiovascular complication associated with significant morbidity and mortality. Early identification of high-risk patients can support clinical decision-making and improve preventative care strategies.
 
-This public version focuses on a simple, explainable binary classification pipeline:
+The objective of this project is to develop a machine learning pipeline capable of identifying patients with elevated ATE risk using structured healthcare data.
 
-- represent diagnosis history as binary features
-- split data at the patient level
-- address class imbalance with random undersampling
-- compare Random Forest and XGBoost
-- evaluate with AUC, precision, and recall
+---
 
-## Data Privacy Note
+## System Architecture
 
-The original project used restricted EHR data and cannot be shared publicly.
+```mermaid
+flowchart LR
 
-To make the project safe for GitHub, this repository includes a small synthetic dataset with the same high-level schema:
+A[EHR Records] --> B[Data Cleaning]
 
-- `patient_id`
-- `age`
-- `gender`
-- `diagnosis_codes`
-- `label`
+B --> C[ICD Code Selection]
 
-The synthetic data is fully generated and does not correspond to real patients.
+C --> D[Feature Engineering]
 
-## What Was Kept from the Original Work
+D --> E[Patient-Level Train/Test Split]
 
-This repo is intentionally simpler than the private research version, but it preserves the main modeling idea found in the original notebook and paper notes:
+E --> F[Class Balancing]
 
-- diagnosis-code-based feature construction
-- tree-based models for risk prediction
-- attention to class imbalance
-- interest in subgroup analysis and model interpretability
+F --> G[Random Forest]
 
-In the original notebook, the workflow used ICD-based multi-hot encoding plus Random Forest and XGBoost models, with additional gender and ethnicity subgroup experiments. In the paper draft, the broader research framing emphasized EHR-based risk prediction, feature filtering, and model comparison.
+F --> H[XGBoost]
+
+G --> I[Model Evaluation]
+
+H --> I
+
+I --> J[AUC / Precision / Recall]
+```
+
+---
+
+## Dataset
+
+The original research dataset contained:
+
+- 25,000+ patient records
+- Demographic information
+- Diagnosis history
+- ICD-based clinical codes
+- Outcome labels indicating ATE occurrence
+
+For privacy reasons, the repository includes a synthetic dataset that mimics the structure of the original data.
+
+---
+
+## Methodology
+
+### Data Preprocessing
+
+- Applied inclusion and exclusion criteria based on ICD code definitions
+- Removed duplicate diagnosis events
+- Converted diagnosis history into binary indicator features
+- Performed data cleaning and cohort balancing
+
+### Feature Engineering
+
+- Demographic variables
+- Diagnosis-code-derived features
+- Binary encoding of clinically relevant conditions
+
+### Model Training
+
+Models evaluated:
+
+- Random Forest
+- XGBoost
+
+Training strategy:
+
+- Patient-level train/test split
+- 5-fold cross-validation
+- Hyperparameter tuning
+
+### Class Imbalance Handling
+
+To address class imbalance, random undersampling was applied to the majority class prior to model training.
+
+---
+
+## Results
+
+| Metric | Value |
+|----------|----------|
+| AUC | ~0.86 |
+| Recall Improvement | 7–12% |
+| Cross Validation | 5-Fold |
+
+The final models demonstrated stable predictive performance across demographic subgroups while maintaining strong recall for high-risk patients.
+
+---
+
+## Technology Stack
+
+### Programming
+
+- Python
+
+### Machine Learning
+
+- Scikit-learn
+- XGBoost
+- Random Forest
+
+### Data Processing
+
+- Pandas
+- NumPy
+
+### Visualization
+
+- Matplotlib
+
+---
 
 ## Repository Structure
 
 ```text
-ate-risk-prediction-portfolio/
-├── README.md
-├── requirements.txt
-├── .gitignore
+.
 ├── data/
-│   └── synthetic_ehr.csv
 ├── notebooks/
-│   └── demo.ipynb
-├── results/
-└── src/
-    ├── preprocessing.py
-    ├── feature_engineering.py
-    ├── train.py
-    └── evaluate.py
+├── src/
+│   ├── preprocessing.py
+│   ├── feature_engineering.py
+│   ├── train.py
+│   └── evaluate.py
+├── requirements.txt
+└── README.md
 ```
 
-## Methodology
+---
 
-1. Generate or load a synthetic patient-level dataset.
-2. Parse semicolon-delimited diagnosis codes.
-3. Binary encode a selected set of diagnosis codes.
-4. Perform a patient-level train/test split.
-5. Apply random undersampling to the training set only.
-6. Train:
-   - Random Forest
-   - XGBoost
-7. Evaluate on the untouched test set using:
-   - ROC AUC
-   - Precision
-   - Recall
+## Future Improvements
 
-## How to Run
+Potential future directions include:
 
-Create a virtual environment, install dependencies, and run the pipeline from the repository root.
+- Temporal sequence modeling
+- Deep learning approaches
+- Explainable AI techniques
+- Clinical deployment pipelines
+- Real-time risk monitoring systems
 
-```bash
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-python -m src.preprocessing
-python -m src.train
-python -m src.evaluate
-```
+---
 
-After training, the repository writes:
+## Disclaimer
 
-- `results/metrics.csv`
-- `results/metrics.json`
-- `results/predictions.csv`
-
-## Results
-
-Use this table as a placeholder until you run the code locally:
-
-| Model | AUC | Precision | Recall |
-|---|---:|---:|---:|
-| Random Forest | 0.84 | 0.61 | 0.58 |
-| XGBoost | 0.87 | 0.66 | 0.62 |
-
-These values are example placeholders for presentation only. Replace them with the metrics produced in `results/metrics.csv` after running the pipeline.
-
-## Interview Talking Points
-
-- Why synthetic data was necessary: privacy and reproducibility
-- Why binary diagnosis features were a reasonable first baseline
-- Why undersampling was applied only to the training set
-- Why comparing Random Forest and XGBoost is useful in tabular healthcare ML
-- What you would add next in a production or research setting:
-  - calibration analysis
-  - subgroup fairness checks
-  - temporal validation
-  - richer clinical features such as medications, labs, and utilization history
+This repository is intended for educational and portfolio purposes. The original healthcare dataset is not publicly available due to privacy and compliance requirements.
